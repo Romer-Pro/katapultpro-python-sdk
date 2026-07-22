@@ -3,6 +3,7 @@
 from katapultpro.nodes.client import NodesClient, NodeScope
 from katapultpro.nodes.types import (
     CreateNodeRequest,
+    ListNodesOptions,
     Node,
     UpdateNodeOptions,
     UpdateNodeRequest,
@@ -11,6 +12,7 @@ from katapultpro.nodes.types import (
 
 __all__ = [
     "CreateNodeRequest",
+    "ListNodesOptions",
     "Node",
     "NodeScope",
     "NodesClient",

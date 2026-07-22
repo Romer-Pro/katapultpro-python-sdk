@@ -112,7 +112,13 @@ class Transport(Doer):
         return self._handle_response(response, out_type)
 
     def _handle_response(self, response: httpx.Response, out_type: type | None) -> Any:
-        """Process API response, unwrapping envelope and handling errors."""
+        """Process API response, unwrapping envelope and handling errors.
+
+        Handles both v3 envelope shapes: the standard
+        ``{status, data, message, type, meta}`` shape from route handlers, and
+        the ``{error}`` shape returned by auth/middleware before a handler runs.
+        The latter is surfaced with ``APIError.is_auth_error() == True``.
+        """
         # Parse envelope
         try:
             envelope = Envelope.model_validate(response.json())
@@ -126,10 +132,20 @@ class Transport(Doer):
                 ) from e
             raise
 
+        # Auth/middleware error shape: { "error": "..." }, no meta.
+        if envelope.is_auth_error():
+            raise APIError(
+                status_code=response.status_code,
+                message=envelope.error or "Unknown error",
+                error_type="",
+                meta=None,
+                auth_error=True,
+            )
+
         # Store metadata for token bucket tracking
         self._last_meta = envelope.meta
 
-        # Check for API errors
+        # Standard route-handler error envelope
         if envelope.is_error() or not response.is_success:
             raise APIError(
                 status_code=response.status_code,

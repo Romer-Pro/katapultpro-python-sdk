@@ -1,6 +1,6 @@
 [project]
 name = "katapultpro"
-version = "0.1.0"
+version = "0.2.0"
 description = "Python SDK for the Katapult Pro API v3"
 readme = "README.md"
 license = "MIT"

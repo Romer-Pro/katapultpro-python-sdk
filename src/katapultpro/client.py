@@ -8,6 +8,7 @@ from katapultpro._internal.envelope import Meta
 from katapultpro._internal.ratelimit import DEFAULT_RATE_LIMIT_INTERVAL, RateLimiter
 from katapultpro._internal.request import Doer
 from katapultpro._internal.transport import Transport
+from katapultpro.companies import CompaniesClient
 from katapultpro.connections import ConnectionsClient
 from katapultpro.errors import MissingAPIKeyError
 from katapultpro.jobs import (
@@ -16,11 +17,20 @@ from katapultpro.jobs import (
     Job,
     JobsClient,
     JobStatus,
+    ListJobsOptions,
     UpdateJobRequest,
 )
+from katapultpro.models import GetModelOptions, ModelsClient
 from katapultpro.nodes import NodesClient
 from katapultpro.photos import PhotosClient
 from katapultpro.traces import TracesClient
+from katapultpro.users import (
+    SetUserActiveStateRequest,
+    User,
+    UserActiveState,
+    UserListItem,
+    UsersClient,
+)
 
 
 class JobScope:
@@ -91,6 +101,10 @@ class JobScope:
         self._doer.do(
             "POST", f"/v3/jobs/{self._job_id}/status", body={"status": status.value}
         )
+
+    def raw_write(self, payload: dict[str, Any]) -> None:
+        """Restricted raw job write — see :meth:`JobsClient.raw_write`."""
+        self._doer.do("POST", f"/v3/jobs/{self._job_id}/raw", body=payload)
 
     def nodes(self) -> NodesClient:
         """Get the nodes client for this job.
@@ -248,17 +262,39 @@ class Client(Doer):
         """
         return JobsClient(self)
 
+    def models(self) -> ModelsClient:
+        """Get the models client (``GET /v3/models``, ``GET /v3/models/{key}``)."""
+        return ModelsClient(self)
+
+    def users(self) -> UsersClient:
+        """Get the users client.
+
+        Endpoints: ``GET /v3/users``, ``GET /v3/users/{id}``, restricted active_state.
+        """
+        return UsersClient(self)
+
+    def company(self, company_id: str) -> CompaniesClient:
+        """Get a company-scoped client for tracked-actions and action-models endpoints.
+
+        ``company_id`` must match the caller's own user group; other companies
+        return ``ErrorType.FORBIDDEN``.
+        """
+        return CompaniesClient(self, company_id)
+
     # =========================================================================
     # Direct job methods (convenience)
     # =========================================================================
 
-    def list_jobs(self) -> list[Job]:
+    def list_jobs(self, options: ListJobsOptions | None = None) -> list[Job]:
         """List all jobs.
 
+        Args:
+            options: Optional filters — see :class:`ListJobsOptions`.
+
         Returns:
-            List of jobs
+            List of jobs, ordered by ``last_updated`` descending.
         """
-        return self.jobs().list()
+        return self.jobs().list(options)
 
     def get_job(self, job_id: str, options: GetJobOptions | None = None) -> Job:
         """Get a specific job.
@@ -314,6 +350,46 @@ class Client(Doer):
             status: New status
         """
         self.jobs().set_status(job_id, status)
+
+    def raw_write_job(self, job_id: str, payload: dict[str, Any]) -> None:
+        """Restricted raw job write — see :meth:`JobsClient.raw_write`."""
+        self.jobs().raw_write(job_id, payload)
+
+    # =========================================================================
+    # Direct models / users / companies methods (convenience)
+    # =========================================================================
+
+    def list_models(self) -> dict[str, Any]:
+        """List available model keys/options (``GET /v3/models``)."""
+        return self.models().list()
+
+    def get_model(
+        self, model_key: str, options: GetModelOptions | None = None
+    ) -> dict[str, Any]:
+        """Fetch model data.
+
+        Pass ``options.paths`` in production; the full-model request requires
+        extended API access and is disabled in production.
+        """
+        return self.models().get(model_key, options)
+
+    def list_users(self) -> list[UserListItem]:
+        """List users in the caller's company (admin-only) — ``GET /v3/users``."""
+        return self.users().list()
+
+    def get_user(self, user_id: str) -> User:
+        """Get a user; admin-only for another user's record. ``GET /v3/users/{id}``."""
+        return self.users().get(user_id)
+
+    def get_user_active_state(self, user_id: str) -> UserActiveState | None:
+        """Restricted: get a user's active state. ``GET /v3/users/{id}/active_state``."""
+        return self.users().get_active_state(user_id)
+
+    def set_user_active_state(
+        self, user_id: str, request: SetUserActiveStateRequest
+    ) -> UserActiveState:
+        """Restricted: set a user's active state. ``POST /v3/users/{id}/active_state``."""
+        return self.users().set_active_state(user_id, request)
 
     # =========================================================================
     # Context manager

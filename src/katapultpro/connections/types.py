@@ -10,6 +10,9 @@ from katapultpro.shared import (
     PhotoAssociationMap,
 )
 
+# Polyline geometry between two endpoint nodes — array of [latitude, longitude] pairs.
+Breakpoints = list[list[float]]
+
 
 class EmbeddedSection(BaseModel):
     """Section embedded in a connection response."""
@@ -22,7 +25,11 @@ class EmbeddedSection(BaseModel):
 
 
 class Connection(BaseModel):
-    """Katapult Pro connection (span between nodes)."""
+    """Katapult Pro connection (span between nodes).
+
+    ``breakpoints`` is optional polyline geometry between the two endpoint
+    nodes: an array of ``[latitude, longitude]`` pairs.
+    """
 
     id: str
     node_id_1: str | None = None
@@ -31,27 +38,44 @@ class Connection(BaseModel):
     created: CreatedInfo | None = None
     attributes: EntityAttributeList | None = None
     add_attributes: dict[str, Any] | None = None
+    breakpoints: Breakpoints | None = None
     sections: dict[str, EmbeddedSection] | None = None
     photos: PhotoAssociationMap | None = None
 
 
 class CreateConnectionRequest(BaseModel):
-    """Request to create a new connection."""
+    """Request to create a new connection.
+
+    ``breakpoints`` is optional polyline geometry between the two nodes.
+    Omit or leave empty for none.
+    """
 
     node_id_1: str
     node_id_2: str
     attributes: EntityAttributeList | None = None
     add_attributes: dict[str, Any] | None = None
+    breakpoints: Breakpoints | None = None
 
 
 class UpdateConnectionRequest(BaseModel):
-    """Request to update an existing connection."""
+    """Request to update an existing connection.
+
+    ``breakpoints`` uses tri-state semantics to match the API:
+
+    * Field unset (default) — omit; leave existing geometry unchanged.
+    * Field set to an empty list ``[]`` — clear the geometry on the server.
+    * Field set to a populated list — replace the geometry.
+
+    Note that pydantic + ``exclude_none`` treats ``None`` the same as unset,
+    so use ``[]`` (not ``None``) to explicitly clear existing geometry.
+    """
 
     node_id_1: str | None = None
     node_id_2: str | None = None
     remove_attributes: list[str] | None = None
     attributes: EntityAttributeList | None = None
     add_attributes: dict[str, Any] | None = None
+    breakpoints: Breakpoints | None = None
 
 
 class UpdateConnectionOptions(BaseModel):

@@ -7,14 +7,34 @@ from katapultpro.photos.types import (
     AssociatePhotoRequest,
     CreatePhotoAnchorRequest,
     CreatePhotoElementRequest,
+    GetPhotoURLOptions,
     Photo,
     PhotoCalibrationAnchor,
     PhotoElement,
+    PhotoURLResponse,
     UpdatePhotoAnchorOptions,
     UpdatePhotoAnchorRequest,
     UpdatePhotoElementOptions,
     UpdatePhotoElementRequest,
 )
+
+
+def _get_photo_url(
+    doer: Doer, job_id: str, photo_id: str, options: GetPhotoURLOptions | None
+) -> str:
+    """Fetch a signed download URL for a photo (7 day expiration)."""
+    path = f"/v3/jobs/{job_id}/photos/{photo_id}/url"
+    query: dict[str, str] | None = None
+    if options is not None:
+        query = {}
+        if options.file_size:
+            query["file_size"] = options.file_size
+        if options.file_type:
+            query["file_type"] = options.file_type
+        if not query:
+            query = None
+    resp = doer.do("GET", path, query=query, out_type=PhotoURLResponse)
+    return resp.url
 
 
 class ElementsClient:
@@ -238,6 +258,19 @@ class PhotoScope:
             body=request,
         )
 
+    def get_url(self, options: GetPhotoURLOptions | None = None) -> str:
+        """Get a signed, time-limited (7 day) download URL for the photo image.
+
+        Server defaults: ``file_size="full"``, ``file_type="webp"``.
+
+        Args:
+            options: Optional size / file type overrides.
+
+        Returns:
+            Signed URL string.
+        """
+        return _get_photo_url(self._doer, self._job_id, self._photo_id, options)
+
     def elements(self) -> ElementsClient:
         """Get the elements client for this photo.
 
@@ -324,6 +357,22 @@ class PhotosClient:
             f"/v3/jobs/{self._job_id}/photos/{photo_id}/associate",
             body=request,
         )
+
+    def get_url(
+        self, photo_id: str, options: GetPhotoURLOptions | None = None
+    ) -> str:
+        """Get a signed, time-limited (7 day) download URL for the photo image.
+
+        Server defaults: ``file_size="full"``, ``file_type="webp"``.
+
+        Args:
+            photo_id: Photo ID.
+            options: Optional size / file type overrides.
+
+        Returns:
+            Signed URL string.
+        """
+        return _get_photo_url(self._doer, self._job_id, photo_id, options)
 
     def photo(self, photo_id: str) -> PhotoScope:
         """Get a scoped client for a specific photo.

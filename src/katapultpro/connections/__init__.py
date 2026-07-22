@@ -2,6 +2,7 @@
 
 from katapultpro.connections.client import ConnectionsClient, ConnectionScope
 from katapultpro.connections.types import (
+    Breakpoints,
     Connection,
     CreateConnectionRequest,
     EmbeddedSection,
@@ -10,6 +11,7 @@ from katapultpro.connections.types import (
 )
 
 __all__ = [
+    "Breakpoints",
     "Connection",
     "ConnectionScope",
     "ConnectionsClient",

@@ -7,6 +7,24 @@ from pydantic import BaseModel, Field
 from katapultpro.shared import PhotoAssociationValue, PixelSelection
 
 
+class GetPhotoURLOptions(BaseModel):
+    """Optional query parameters for :meth:`PhotosClient.get_url`.
+
+    Server defaults: ``file_size="full"``, ``file_type="webp"``.
+    """
+
+    # Image size variant (e.g. "full", "extra_large", "large", "small", "tiny").
+    file_size: str | None = None
+    # Image file type (e.g. "webp", "jpeg").
+    file_type: str | None = None
+
+
+class PhotoURLResponse(BaseModel):
+    """Response for :meth:`PhotosClient.get_url` — a signed, time-limited (7 day) URL."""
+
+    url: str
+
+
 class StickAlignError(BaseModel):
     """Error from stick alignment."""
 

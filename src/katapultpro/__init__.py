@@ -32,13 +32,27 @@ Example usage:
     # Photo elements and anchors
     elements = client.job("job-123").photos().photo("photo-id").elements().list()
     anchors = client.job("job-123").photos().photo("photo-id").anchors().list()
+
+    # Tenant-wide resources
+    models = client.list_models()
+    users = client.list_users()
+    audit = client.company("company-id").list_tracked_actions()
     ```
 """
 
 from katapultpro._internal.envelope import Meta
 from katapultpro._internal.ratelimit import DEFAULT_RATE_LIMIT_INTERVAL
 from katapultpro.client import Client, JobScope
+from katapultpro.companies import (
+    ActionModelAction,
+    ActionModelGroup,
+    ActionSource,
+    CompaniesClient,
+    ListTrackedActionsOptions,
+    TrackedActionRecord,
+)
 from katapultpro.connections import (
+    Breakpoints,
     Connection,
     ConnectionsClient,
     ConnectionScope,
@@ -47,7 +61,13 @@ from katapultpro.connections import (
     UpdateConnectionOptions,
     UpdateConnectionRequest,
 )
-from katapultpro.errors import APIError, KatapultProError, MissingAPIKeyError
+from katapultpro.errors import (
+    APIError,
+    AuthErrorType,
+    ErrorType,
+    KatapultProError,
+    MissingAPIKeyError,
+)
 from katapultpro.jobs import (
     CreateJobRequest,
     GetJobOptions,
@@ -55,10 +75,13 @@ from katapultpro.jobs import (
     JobPath,
     JobsClient,
     JobStatus,
+    ListJobsOptions,
     UpdateJobRequest,
 )
+from katapultpro.models import GetModelOptions, ModelsClient
 from katapultpro.nodes import (
     CreateNodeRequest,
+    ListNodesOptions,
     Node,
     NodesClient,
     NodeScope,
@@ -73,6 +96,7 @@ from katapultpro.photos import (
     CreatePhotoAnchorRequest,
     CreatePhotoElementRequest,
     ElementsClient,
+    GetPhotoURLOptions,
     Photo,
     PhotoCalibrationAnchor,
     PhotoElement,
@@ -80,6 +104,7 @@ from katapultpro.photos import (
     PhotofirstData,
     PhotosClient,
     PhotoScope,
+    PhotoURLResponse,
     PoleTopMeasurement,
     StickAlign,
     StickAlignAlt,
@@ -115,8 +140,17 @@ from katapultpro.traces import (
     UpdateTraceOptions,
     UpdateTraceRequest,
 )
+from katapultpro.users import (
+    SetUserActiveStateRequest,
+    User,
+    UserActiveState,
+    UserActiveStatePage,
+    UserActiveStateSource,
+    UserListItem,
+    UsersClient,
+)
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     # Client
@@ -125,6 +159,8 @@ __all__ = [
     "DEFAULT_RATE_LIMIT_INTERVAL",
     # Errors
     "APIError",
+    "AuthErrorType",
+    "ErrorType",
     "KatapultProError",
     "MissingAPIKeyError",
     # Metadata
@@ -143,9 +179,11 @@ __all__ = [
     "JobPath",
     "JobsClient",
     "JobStatus",
+    "ListJobsOptions",
     "UpdateJobRequest",
     # Nodes
     "CreateNodeRequest",
+    "ListNodesOptions",
     "Node",
     "NodeScope",
     "NodesClient",
@@ -153,6 +191,7 @@ __all__ = [
     "UpdateNodeRequest",
     "UploadNodePhotoOptions",
     # Connections
+    "Breakpoints",
     "Connection",
     "ConnectionScope",
     "ConnectionsClient",
@@ -175,6 +214,7 @@ __all__ = [
     "CreatePhotoAnchorRequest",
     "CreatePhotoElementRequest",
     "ElementsClient",
+    "GetPhotoURLOptions",
     "Photo",
     "PhotoCalibrationAnchor",
     "PhotoElement",
@@ -182,6 +222,7 @@ __all__ = [
     "PhotofirstData",
     "PhotoScope",
     "PhotosClient",
+    "PhotoURLResponse",
     "PoleTopMeasurement",
     "StickAlign",
     "StickAlignAlt",
@@ -198,4 +239,22 @@ __all__ = [
     "TracesClient",
     "UpdateTraceOptions",
     "UpdateTraceRequest",
+    # Models
+    "GetModelOptions",
+    "ModelsClient",
+    # Users
+    "SetUserActiveStateRequest",
+    "User",
+    "UserActiveState",
+    "UserActiveStatePage",
+    "UserActiveStateSource",
+    "UserListItem",
+    "UsersClient",
+    # Companies
+    "ActionModelAction",
+    "ActionModelGroup",
+    "ActionSource",
+    "CompaniesClient",
+    "ListTrackedActionsOptions",
+    "TrackedActionRecord",
 ]

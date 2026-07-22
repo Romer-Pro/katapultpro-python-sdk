@@ -7,6 +7,7 @@ from katapultpro.jobs.types import (
     Job,
     JobPath,
     JobStatus,
+    ListJobsOptions,
     UpdateJobRequest,
 )
 
@@ -17,5 +18,6 @@ __all__ = [
     "JobPath",
     "JobsClient",
     "JobStatus",
+    "ListJobsOptions",
     "UpdateJobRequest",
 ]

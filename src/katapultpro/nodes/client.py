@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, BinaryIO
 from katapultpro._internal.request import Doer
 from katapultpro.nodes.types import (
     CreateNodeRequest,
+    ListNodesOptions,
     Node,
     UpdateNodeOptions,
     UpdateNodeRequest,
@@ -114,13 +115,28 @@ class NodesClient:
         self._doer = doer
         self._job_id = job_id
 
-    def list(self) -> list[Node]:
+    def list(self, options: ListNodesOptions | None = None) -> list[Node]:
         """List all nodes in the job.
 
+        Args:
+            options: Optional filters — see :class:`ListNodesOptions`.
+
         Returns:
-            List of nodes
+            List of nodes, ordered by ``last_updated`` descending.
         """
-        result = self._doer.do("GET", f"/v3/jobs/{self._job_id}/nodes", out_type=Node)
+        query: dict[str, str] | None = None
+        if options is not None:
+            query = {}
+            if options.last_updated:
+                query["last_updated"] = options.last_updated
+            if options.limit is not None and options.limit > 0:
+                query["limit"] = str(options.limit)
+            if not query:
+                query = None
+
+        result = self._doer.do(
+            "GET", f"/v3/jobs/{self._job_id}/nodes", query=query, out_type=Node
+        )
         return result if isinstance(result, list) else []
 
     def get(self, node_id: str) -> Node:
