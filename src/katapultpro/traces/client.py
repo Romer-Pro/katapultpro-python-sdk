@@ -80,10 +80,10 @@ class TracesClient:
         """
         query = None
         if options and options.only_if_exists:
-            query = {"only_if_exists": "true"}
+            query = {"onlyIfExists": "true"}
 
         return self._doer.do(
-            "PUT",
+            "POST",
             f"/v3/jobs/{self._job_id}/traces/{trace_id}",
             query=query,
             body=request,

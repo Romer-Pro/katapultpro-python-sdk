@@ -54,10 +54,10 @@ class NodeScope:
         """
         query = None
         if options and options.only_if_exists:
-            query = {"only_if_exists": "true"}
+            query = {"onlyIfExists": "true"}
 
         return self._doer.do(
-            "PUT",
+            "POST",
             f"/v3/jobs/{self._job_id}/nodes/{self._node_id}",
             query=query,
             body=request,
@@ -167,10 +167,10 @@ class NodesClient:
         """
         query = None
         if options and options.only_if_exists:
-            query = {"only_if_exists": "true"}
+            query = {"onlyIfExists": "true"}
 
         return self._doer.do(
-            "PUT",
+            "POST",
             f"/v3/jobs/{self._job_id}/nodes/{node_id}",
             query=query,
             body=request,

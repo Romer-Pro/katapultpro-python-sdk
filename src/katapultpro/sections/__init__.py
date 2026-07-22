@@ -1,6 +1,6 @@
 """Sections domain client."""
 
-from katapultpro.sections.client import JobSectionsClient, SectionsClient, SectionScope
+from katapultpro.sections.client import SectionsClient, SectionScope
 from katapultpro.sections.types import (
     CreateSectionRequest,
     Section,
@@ -11,7 +11,6 @@ from katapultpro.sections.types import (
 
 __all__ = [
     "CreateSectionRequest",
-    "JobSectionsClient",
     "Section",
     "SectionScope",
     "SectionsClient",

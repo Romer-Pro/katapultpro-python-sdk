@@ -92,7 +92,6 @@ from katapultpro.photos import (
 )
 from katapultpro.sections import (
     CreateSectionRequest,
-    JobSectionsClient,
     Section,
     SectionsClient,
     SectionScope,
@@ -163,7 +162,6 @@ __all__ = [
     "UpdateConnectionRequest",
     # Sections
     "CreateSectionRequest",
-    "JobSectionsClient",
     "Section",
     "SectionScope",
     "SectionsClient",

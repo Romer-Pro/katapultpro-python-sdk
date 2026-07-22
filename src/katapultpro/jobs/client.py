@@ -70,7 +70,7 @@ class JobsClient:
         Returns:
             Updated job
         """
-        return self._doer.do("PUT", f"/v3/jobs/{job_id}", body=request, out_type=Job)
+        return self._doer.do("POST", f"/v3/jobs/{job_id}", body=request, out_type=Job)
 
     def get_status(self, job_id: str) -> JobStatus:
         """Get job status.
@@ -91,4 +91,4 @@ class JobsClient:
             job_id: Job ID
             status: New status
         """
-        self._doer.do("PUT", f"/v3/jobs/{job_id}/status", body={"status": status.value})
+        self._doer.do("POST", f"/v3/jobs/{job_id}/status", body={"status": status.value})

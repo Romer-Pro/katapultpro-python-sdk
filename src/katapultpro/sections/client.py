@@ -59,10 +59,10 @@ class SectionScope:
         """
         query = None
         if options and options.only_if_exists:
-            query = {"only_if_exists": "true"}
+            query = {"onlyIfExists": "true"}
 
         return self._doer.do(
-            "PUT",
+            "POST",
             f"/v3/jobs/{self._job_id}/connections/{self._connection_id}/sections/{self._section_key}",
             query=query,
             body=request,
@@ -186,10 +186,10 @@ class SectionsClient:
         """
         query = None
         if options and options.only_if_exists:
-            query = {"only_if_exists": "true"}
+            query = {"onlyIfExists": "true"}
 
         return self._doer.do(
-            "PUT",
+            "POST",
             f"/v3/jobs/{self._job_id}/connections/{self._connection_id}/sections/{section_key}",
             query=query,
             body=request,
@@ -252,83 +252,10 @@ class SectionsClient:
         )
 
 
-class JobSectionScope:
-    """Scoped client for operations on a specific section (job-scoped)."""
 
-    def __init__(self, doer: Doer, job_id: str, section_id: str) -> None:
-        self._doer = doer
-        self._job_id = job_id
-        self._section_id = section_id
-
-    @property
-    def section_id(self) -> str:
-        """Get the section ID for this scope."""
-        return self._section_id
-
-    def get(self) -> Section:
-        """Get section details.
-
-        Returns:
-            Section details
-        """
-        return self._doer.do(
-            "GET",
-            f"/v3/jobs/{self._job_id}/sections/{self._section_id}",
-            out_type=Section,
-        )
-
-
-class JobSectionsClient:
-    """Client for the Sections API at job level (when connection ID is unknown).
-
-    Provides methods for accessing sections by their ID rather than connection path.
-    """
-
-    def __init__(self, doer: Doer, job_id: str) -> None:
-        """Initialize job sections client.
-
-        Args:
-            doer: Request executor
-            job_id: Parent job ID
-        """
-        self._doer = doer
-        self._job_id = job_id
-
-    def list(self) -> list[Section]:
-        """List all sections in the job.
-
-        Returns:
-            List of sections
-        """
-        result = self._doer.do(
-            "GET",
-            f"/v3/jobs/{self._job_id}/sections",
-            out_type=Section,
-        )
-        return result if isinstance(result, list) else []
-
-    def get(self, section_id: str) -> Section:
-        """Get a specific section.
-
-        Args:
-            section_id: Section ID
-
-        Returns:
-            Section details
-        """
-        return self._doer.do(
-            "GET",
-            f"/v3/jobs/{self._job_id}/sections/{section_id}",
-            out_type=Section,
-        )
-
-    def section(self, section_id: str) -> JobSectionScope:
-        """Get a scoped client for a specific section.
-
-        Args:
-            section_id: Section ID
-
-        Returns:
-            Scoped section client
-        """
-        return JobSectionScope(self._doer, self._job_id, section_id)
+# Note: previous releases exposed a JobSectionsClient targeting
+# `/v3/jobs/{job_id}/sections/...`. Those endpoints do not exist in the v3 API
+# (see openapi.yaml — sections only live under a connection). The class and
+# JobScope.sections() accessor have been removed to prevent shipping requests
+# that would always 404. Use client.job(jid).connections().connection(cid).sections()
+# for connection-scoped access instead.

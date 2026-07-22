@@ -20,7 +20,6 @@ from katapultpro.jobs import (
 )
 from katapultpro.nodes import NodesClient
 from katapultpro.photos import PhotosClient
-from katapultpro.sections import JobSectionsClient
 from katapultpro.traces import TracesClient
 
 
@@ -71,7 +70,7 @@ class JobScope:
             Updated job
         """
         return self._doer.do(
-            "PUT", f"/v3/jobs/{self._job_id}", body=request, out_type=Job
+            "POST", f"/v3/jobs/{self._job_id}", body=request, out_type=Job
         )
 
     def status(self) -> JobStatus:
@@ -90,7 +89,7 @@ class JobScope:
             status: New status
         """
         self._doer.do(
-            "PUT", f"/v3/jobs/{self._job_id}/status", body={"status": status.value}
+            "POST", f"/v3/jobs/{self._job_id}/status", body={"status": status.value}
         )
 
     def nodes(self) -> NodesClient:
@@ -108,14 +107,6 @@ class JobScope:
             Connections client
         """
         return ConnectionsClient(self._doer, self._job_id)
-
-    def sections(self) -> JobSectionsClient:
-        """Get the sections client for this job (job-level access).
-
-        Returns:
-            Job sections client
-        """
-        return JobSectionsClient(self._doer, self._job_id)
 
     def photos(self) -> PhotosClient:
         """Get the photos client for this job.

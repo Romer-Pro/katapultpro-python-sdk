@@ -33,7 +33,7 @@ class ElementsClient:
         """
         result = self._doer.do(
             "GET",
-            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/elements",
+            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/photo_elements",
             out_type=PhotoElement,
         )
         return result if isinstance(result, list) else []
@@ -49,7 +49,7 @@ class ElementsClient:
         """
         return self._doer.do(
             "GET",
-            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/elements/{element_id}",
+            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/photo_elements/{element_id}",
             out_type=PhotoElement,
         )
 
@@ -64,7 +64,7 @@ class ElementsClient:
         """
         return self._doer.do(
             "POST",
-            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/elements",
+            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/photo_elements",
             body=request,
             out_type=PhotoElement,
         )
@@ -87,11 +87,11 @@ class ElementsClient:
         """
         query = None
         if options and options.only_if_exists:
-            query = {"only_if_exists": "true"}
+            query = {"onlyIfExists": "true"}
 
         return self._doer.do(
             "PUT",
-            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/elements/{element_id}",
+            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/photo_elements/{element_id}",
             query=query,
             body=request,
             out_type=PhotoElement,
@@ -105,7 +105,7 @@ class ElementsClient:
         """
         self._doer.do(
             "DELETE",
-            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/elements/{element_id}",
+            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/photo_elements/{element_id}",
         )
 
 
@@ -125,7 +125,7 @@ class AnchorsClient:
         """
         result = self._doer.do(
             "GET",
-            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/anchors",
+            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/calibration_anchors",
             out_type=PhotoCalibrationAnchor,
         )
         return result if isinstance(result, list) else []
@@ -141,7 +141,7 @@ class AnchorsClient:
         """
         return self._doer.do(
             "GET",
-            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/anchors/{anchor_id}",
+            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/calibration_anchors/{anchor_id}",
             out_type=PhotoCalibrationAnchor,
         )
 
@@ -156,7 +156,7 @@ class AnchorsClient:
         """
         return self._doer.do(
             "POST",
-            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/anchors",
+            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/calibration_anchors",
             body=request,
             out_type=PhotoCalibrationAnchor,
         )
@@ -179,11 +179,11 @@ class AnchorsClient:
         """
         query = None
         if options and options.only_if_exists:
-            query = {"only_if_exists": "true"}
+            query = {"onlyIfExists": "true"}
 
         return self._doer.do(
             "PUT",
-            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/anchors/{anchor_id}",
+            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/calibration_anchors/{anchor_id}",
             query=query,
             body=request,
             out_type=PhotoCalibrationAnchor,
@@ -197,7 +197,7 @@ class AnchorsClient:
         """
         self._doer.do(
             "DELETE",
-            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/anchors/{anchor_id}",
+            f"/v3/jobs/{self._job_id}/photos/{self._photo_id}/calibration_anchors/{anchor_id}",
         )
 
 
